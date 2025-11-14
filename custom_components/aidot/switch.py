@@ -85,9 +85,14 @@ class AidotSwitch(SwitchEntity):
                 self.async_write_ha_state()
             except AidotNotLogin:
                 await self.device_client.async_login()
+            except asyncio.CancelledError:
+                _LOGGER.debug("Update loop cancelled for %s", self.entity_id)
+                break
             except Exception as e:
-                _LOGGER.error(f"Error in update loop: {e}")
-                await asyncio.sleep(5)
+                _LOGGER.error("Error in update loop: %s", e)
+
+            # Throttle status polling to run roughly every 100 ms.
+            await asyncio.sleep(0.1)
 
     @property
     def available(self) -> bool:
