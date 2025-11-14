@@ -21,6 +21,10 @@ class PatchedDeviceClient(DeviceClient):
         self.reader = None
         self._manual_ip = False
 
+        if not hasattr(self, "_ip_address"):
+            self._ip_address = None
+
+
     def update_ip_address(self, ip: str, manual: bool = False) -> None:
         """Update the device's IP address, with a lock for manual IPs."""
         if self._manual_ip and not manual:
